@@ -1,1 +1,6 @@
-export default function main(){}
+import './globals.css';
+
+
+export default function main(){
+   
+}
