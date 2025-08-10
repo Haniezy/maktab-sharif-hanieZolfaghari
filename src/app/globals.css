@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+
+.primary {
+    background-color: #A72F3B;
+  }
+
+
+  body {
+    font-family: var(--font-my-local), sans-serif;
+  }
+  
