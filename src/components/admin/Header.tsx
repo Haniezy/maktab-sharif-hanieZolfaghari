@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 export default function Header(): React.JSX.Element {
@@ -8,7 +9,7 @@ export default function Header(): React.JSX.Element {
                 <p className="font-bold text-lg text-gray-700">پنل مدیریت فروشگاه</p>
             
            <div className="flex">
-           <button className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
+           <Link href={"/dashboard"} className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
                 <Image
                     src="/image/icons8-dashboard-layout-24.png"
                     alt="Dashboard Icon"
@@ -16,9 +17,9 @@ export default function Header(): React.JSX.Element {
                     height={18}
                 />
                 <p className="text-xs font-medium text-gray-700">داشبورد</p>
-            </button>
+            </Link>
 
-            <button className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
+            <Link  href={"/products"} className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
                 <Image
                     src="/image/icons8-layout-24.png"
                     alt="Dashboard Icon"
@@ -26,9 +27,9 @@ export default function Header(): React.JSX.Element {
                     height={18}
                 />
                 <p className="text-xs font-medium text-gray-700">محصولات</p>
-            </button>
+            </Link>
 
-            <button className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
+            <Link  href={"/orders"} className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
                 <Image
                     src="/image/icons8-fast-cart-24.png"
                     alt="prodacts Icon"
@@ -36,8 +37,8 @@ export default function Header(): React.JSX.Element {
                     height={18}
                 />
                 <p className="text-xs font-medium text-gray-700">سفارشات</p>
-            </button>
-            <button className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
+            </Link>
+            <Link href={"/stock"} className="flex justify-center items-center gap-1 h-10 w-28 rounded-xl hover:bg-red-100 cursor-pointer">
                 <Image
                     src="/image/icons8-price-tag-usd-24.png"
                     alt="Dashboard Icon"
@@ -45,7 +46,7 @@ export default function Header(): React.JSX.Element {
                     height={18}
                 />
                 <p className="text-xs font-medium text-gray-700">قیمت و موجودی</p>
-            </button>
+            </Link>
            </div>
            </div>
 
