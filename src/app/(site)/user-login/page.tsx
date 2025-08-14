@@ -41,7 +41,7 @@ export default function AuthPage() {
       setLoading(true);
       await login(username.trim(), password);
       toast.success("ورود موفقیت‌آمیز بود 🎉");
-      router.replace("/"); 
+      router.replace("/home"); 
     } catch (err: any) {
       const msg = err?.response?.data?.message || "ورود ناموفق بود.";
       setFormError(msg);
