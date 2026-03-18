@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { ArrowLeft, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const pageContent: Record<string, { title: string; description: string }> = {
@@ -24,7 +24,11 @@ const pageContent: Record<string, { title: string; description: string }> = {
   },
 };
 
-export default function Header() {
+type HeaderProps = {
+  onOpenSidebar?: () => void;
+};
+
+export default function Header({ onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -46,7 +50,6 @@ export default function Header() {
 
     const timer = setTimeout(() => {
       const params = new URLSearchParams(searchParams.toString());
-
       const trimmed = searchValue.trim();
 
       if (trimmed) {
@@ -57,7 +60,11 @@ export default function Header() {
 
       params.delete("page");
 
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      const queryString = params.toString();
+      router.replace(
+        queryString ? `${pathname}?${queryString}` : pathname,
+        { scroll: false }
+      );
     }, 400);
 
     return () => clearTimeout(timer);
@@ -70,7 +77,10 @@ export default function Header() {
     params.delete("q");
     params.delete("page");
 
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
   };
 
   const showSearch = pathname === "/products";
@@ -79,13 +89,23 @@ export default function Header() {
     <header className="sticky top-0 z-30 border-b border-border bg-white/95 backdrop-blur-sm">
       <div className="flex flex-col gap-4 px-4 py-4 md:px-6 lg:px-8">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
-              {currentPage.title}
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              {currentPage.description}
-            </p>
+          <div className="flex min-w-0 items-start gap-3">
+            <button
+              type="button"
+              onClick={onOpenSidebar}
+              className="mt-1 rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-slate-800 md:text-2xl">
+                {currentPage.title}
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                {currentPage.description}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 md:flex-row md:items-center">

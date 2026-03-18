@@ -1,50 +1,37 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import ResponsiveSidebar from "@/components/admin/Sidebar"
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
-import ProductsTable from "@/components/admin/product-table"
-import type { Category } from "@/types/admin"
+import ProductsTable from "@/components/admin/products/product-table";
 
-// Sample data for demonstration
-const sampleCategories: Category[] = [
-  {
-    name: "لباس",
-    subcategories: [
-      { name: "پیراهن", products: [] },
-      { name: "شلوار", products: [] },
-      { name: "کت", products: [] },
-    ],
-  },
-  {
-    name: "کفش",
-    subcategories: [
-      { name: "کفش ورزشی", products: [] },
-      { name: "کفش رسمی", products: [] },
-    ],
-  },
-  {
-    name: "لوازم جانبی",
-    subcategories: [
-      { name: "کیف", products: [] },
-      { name: "کلاه", products: [] },
-      { name: "عینک", products: [] },
-    ],
-  },
-]
+export default function ProductsPage() {
+  const searchParams = useSearchParams();
 
-export default function Page() {
-  const [selectedSub, setSelectedSub] = useState<{ catIndex: number; subIndex: number } | null>(null)
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get("q") ?? "");
+  }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-     
-      <div className="flex">
-        <div className="flex-1 p-8 md:mr-80">
-          <ProductsTable categories={sampleCategories} selectedSub={selectedSub} />
-        </div>
-        <ResponsiveSidebar categories={sampleCategories} onSelectSub={setSelectedSub} />
-      </div>
-    </div>
-  )
+    <ProductsTable
+      selectedCategoryId={selectedCategoryId}
+      selectedSubcategoryId={selectedSubcategoryId}
+      searchQuery={searchQuery}
+      onSelectCategory={(categoryId) => {
+        setSelectedCategoryId(categoryId);
+        setSelectedSubcategoryId(null);
+      }}
+      onSelectSubcategory={(subcategoryId) => {
+        setSelectedSubcategoryId(subcategoryId);
+      }}
+      onResetFilters={() => {
+        setSelectedCategoryId(null);
+        setSelectedSubcategoryId(null);
+      }}
+    />
+  );
 }

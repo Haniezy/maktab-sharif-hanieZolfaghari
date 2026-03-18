@@ -171,11 +171,7 @@ export default function OrdersTable() {
     <>
       <div className="space-y-6">
         <div className="admin-card flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-slate-800">مدیریت سفارش‌ها</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              مشاهده و مدیریت سفارش‌های مشتریان
-            </p>
+          <div>     
           </div>
 
           <div className="flex gap-2 rounded-xl border border-border bg-white p-1">

@@ -203,13 +203,7 @@ export default function PriceInventoryTable() {
   return (
     <div className="space-y-6">
       <div className="admin-card flex items-center justify-between p-5">
-        <div>
-          <h2 className="text-xl font-bold text-slate-800">
-            مدیریت قیمت و موجودی
-          </h2>
-          <p className="text-sm text-slate-500">
-            مشاهده و مدیریت سریع قیمت و موجودی محصولات
-          </p>
+        <div>   
         </div>
 
         <Button
