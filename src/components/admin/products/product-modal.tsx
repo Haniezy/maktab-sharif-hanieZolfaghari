@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   X,
@@ -110,7 +110,6 @@ const commonEmojis = [
   "👈",
   "👉",
   "👆",
-  "🖕",
   "👇",
   "☝️",
   "👋",
@@ -130,7 +129,7 @@ const toId = (value: ProductRelation): string => {
 };
 
 const getProductId = (product?: Product | null) =>
-  product?._id ?? product?.id ?? "";
+  String(product?._id ?? product?.id ?? "");
 
 const buildThumbSrc = (value?: string) => {
   if (!value) return "/placeholder.svg";
@@ -173,6 +172,9 @@ export default function ProductModal({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isEditMode = useMemo(() => Boolean(getProductId(product)), [product]);
 
@@ -244,7 +246,7 @@ export default function ProductModal({
 
         setFormData((prev) => {
           const exists = safeList.some(
-            (sub) => String(sub._id ?? sub.id) === prev.subcategoryId
+            (sub) => String(sub._id ?? sub.id ?? "") === prev.subcategoryId
           );
 
           return exists || !prev.subcategoryId
@@ -295,10 +297,7 @@ export default function ProductModal({
   };
 
   const formatText = (format: string) => {
-    const textarea = document.getElementById(
-      "description-textarea"
-    ) as HTMLTextAreaElement | null;
-
+    const textarea = descriptionRef.current;
     if (!textarea) return;
 
     const start = textarea.selectionStart;
@@ -324,7 +323,7 @@ export default function ProductModal({
         formattedText = `\n1. ${selectedText || "آیتم شماره‌دار"}`;
         break;
       case "link": {
-        const url = prompt("لینک را وارد کنید:");
+        const url = window.prompt("لینک را وارد کنید:");
         if (url) {
           formattedText = `[${selectedText || "متن لینک"}](${url})`;
         }
@@ -340,14 +339,10 @@ export default function ProductModal({
   };
 
   const insertEmoji = (emoji: string) => {
-    const textarea = document.getElementById(
-      "description-textarea"
-    ) as HTMLTextAreaElement | null;
-
+    const textarea = descriptionRef.current;
     if (textarea) {
       insertTextAtCursor(textarea, emoji);
     }
-
     setShowEmojiPicker(false);
   };
 
@@ -401,6 +396,11 @@ export default function ProductModal({
     }));
   };
 
+  const handleClose = () => {
+    if (isLoading) return;
+    onClose();
+  };
+
   const handleSave = async () => {
     const requiredErrors = getRequiredErrors(formData);
     const validationErrors = validateProductForm(formData);
@@ -442,10 +442,10 @@ export default function ProductModal({
 
       if (isEditMode && productId) {
         await productAPI.update(productId, formDataToSend);
-        onSave("edit");
+        await onSave("edit");
       } else {
         await productAPI.create(formDataToSend);
-        onSave("create");
+        await onSave("create");
       }
 
       onClose();
@@ -465,10 +465,10 @@ export default function ProductModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
         className="absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"
-        onClick={onClose}
+        onClick={isLoading ? undefined : handleClose}
       />
 
-      <div className="relative mx-4 w-full max-w-3xl max-h-[90vh] overflow-y-auto overflow-hidden rounded-3xl border border-border bg-white shadow-xl">
+      <div className="relative mx-4 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-border bg-white px-6 py-5">
           <div>
             <h2 className="text-xl font-bold text-slate-800">
@@ -482,7 +482,8 @@ export default function ProductModal({
           <Button
             variant="ghost"
             size="sm"
-            onClick={onClose}
+            onClick={handleClose}
+            disabled={isLoading}
             className="h-10 w-10 rounded-full p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-5 w-5" />
@@ -506,17 +507,20 @@ export default function ProductModal({
                 type="button"
                 variant="outline"
                 className="rounded-xl border-dashed border-border bg-slate-50 px-6 py-3 hover:bg-slate-100"
-                onClick={() => document.getElementById("file-input")?.click()}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isLoading}
               >
                 انتخاب تصویر
               </Button>
 
               <input
+                ref={fileInputRef}
                 id="file-input"
                 type="file"
                 accept="image/*"
                 onChange={handleFileChange}
                 className="hidden"
+                disabled={isLoading}
               />
 
               <div className="flex-1 rounded-xl border border-border bg-slate-50 px-4 py-3 text-sm text-slate-500">
@@ -563,6 +567,7 @@ export default function ProductModal({
               onChange={handleInputChange("name")}
               className="h-12 rounded-xl border-border text-sm focus-visible:ring-2 focus-visible:ring-ring/40"
               placeholder="نام محصول را وارد کنید"
+              disabled={isLoading}
             />
             {formErrors.name && (
               <p className="text-sm text-red-600">{formErrors.name}</p>
@@ -580,6 +585,7 @@ export default function ProductModal({
                 onChange={handleInputChange("price")}
                 className="h-12 rounded-xl border-border text-sm focus-visible:ring-2 focus-visible:ring-ring/40"
                 placeholder="مثلاً 120000"
+                disabled={isLoading}
               />
               {formErrors.price && (
                 <p className="text-sm text-red-600">{formErrors.price}</p>
@@ -596,6 +602,7 @@ export default function ProductModal({
                 onChange={handleInputChange("quantity")}
                 className="h-12 rounded-xl border-border text-sm focus-visible:ring-2 focus-visible:ring-ring/40"
                 placeholder="مثلاً 50"
+                disabled={isLoading}
               />
               {formErrors.quantity && (
                 <p className="text-sm text-red-600">{formErrors.quantity}</p>
@@ -612,6 +619,7 @@ export default function ProductModal({
               onChange={handleInputChange("brand")}
               className="h-12 rounded-xl border-border text-sm focus-visible:ring-2 focus-visible:ring-ring/40"
               placeholder="مثلاً Samsung / Nike / ..."
+              disabled={isLoading}
             />
             {formErrors.brand && (
               <p className="text-sm text-red-600">{formErrors.brand}</p>
@@ -626,6 +634,7 @@ export default function ProductModal({
               <Select
                 value={formData.categoryId}
                 onValueChange={handleCategoryChange}
+                disabled={isLoading}
               >
                 <SelectTrigger className="h-12 rounded-xl border-border text-sm">
                   <SelectValue placeholder="دسته‌بندی را انتخاب کنید" />
@@ -654,6 +663,7 @@ export default function ProductModal({
                 <Select
                   value={formData.subcategoryId}
                   onValueChange={handleSubcategoryChange}
+                  disabled={isLoading}
                 >
                   <SelectTrigger className="h-12 rounded-xl border-border text-sm">
                     <SelectValue placeholder="زیردسته را انتخاب کنید" />
@@ -692,6 +702,7 @@ export default function ProductModal({
                   onClick={() => formatText("bold")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="پررنگ"
+                  disabled={isLoading}
                 >
                   <Bold className="h-4 w-4" />
                 </Button>
@@ -703,6 +714,7 @@ export default function ProductModal({
                   onClick={() => formatText("italic")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="کج"
+                  disabled={isLoading}
                 >
                   <Italic className="h-4 w-4" />
                 </Button>
@@ -714,6 +726,7 @@ export default function ProductModal({
                   onClick={() => formatText("underline")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="زیرخط‌دار"
+                  disabled={isLoading}
                 >
                   <Underline className="h-4 w-4" />
                 </Button>
@@ -727,6 +740,7 @@ export default function ProductModal({
                   onClick={() => formatText("list")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="لیست"
+                  disabled={isLoading}
                 >
                   <List className="h-4 w-4" />
                 </Button>
@@ -738,6 +752,7 @@ export default function ProductModal({
                   onClick={() => formatText("orderedList")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="لیست شماره‌دار"
+                  disabled={isLoading}
                 >
                   <ListOrdered className="h-4 w-4" />
                 </Button>
@@ -751,6 +766,7 @@ export default function ProductModal({
                   onClick={() => formatText("link")}
                   className="h-8 w-8 p-0 hover:bg-slate-200"
                   title="لینک"
+                  disabled={isLoading}
                 >
                   <LinkIcon className="h-4 w-4" />
                 </Button>
@@ -763,6 +779,7 @@ export default function ProductModal({
                     onClick={() => setShowEmojiPicker((prev) => !prev)}
                     className="h-8 w-8 p-0 hover:bg-slate-200"
                     title="ایموجی"
+                    disabled={isLoading}
                   >
                     <Smile className="h-4 w-4" />
                   </Button>
@@ -787,12 +804,14 @@ export default function ProductModal({
               </div>
 
               <textarea
+                ref={descriptionRef}
                 id="description-textarea"
                 value={formData.description}
                 onChange={handleInputChange("description")}
                 className="min-h-[140px] w-full resize-none bg-white p-4 text-right text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-ring/30"
                 placeholder="توضیحات محصول را وارد کنید..."
                 dir="rtl"
+                disabled={isLoading}
               />
             </div>
 
@@ -805,7 +824,8 @@ export default function ProductModal({
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              onClick={handleClose}
+              disabled={isLoading}
               className="rounded-xl px-6 py-2.5"
             >
               انصراف

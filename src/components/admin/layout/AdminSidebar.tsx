@@ -8,7 +8,13 @@ import {
   ShoppingCart,
   Boxes,
   Store,
+  X,
 } from "lucide-react";
+
+type AdminSidebarProps = {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+};
 
 const menuItems = [
   {
@@ -33,21 +39,31 @@ const menuItems = [
   },
 ];
 
-export default function AdminSidebar() {
+function SidebarContent({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden lg:flex w-[270px] min-h-screen bg-white border-l border-border flex-col">
-      <div className="px-5 py-6 border-b border-border">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#59C087]/15 text-[#59C087]">
-            <Store className="h-5 w-5" />
+    <>
+      <div className="border-b border-border px-5 py-6">
+        <div className="flex items-center justify-between lg:justify-start">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#59C087]/15 text-[#59C087]">
+              <Store className="h-5 w-5" />
+            </div>
+
+            <div>
+              <h2 className="text-base font-bold text-slate-800">پنل مدیریت</h2>
+              <p className="text-sm text-slate-500">فروشگاه</p>
+            </div>
           </div>
 
-          <div>
-            <h2 className="text-base font-bold text-slate-800">پنل مدیریت</h2>
-            <p className="text-sm text-slate-500">فروشگاه</p>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
       </div>
 
@@ -65,9 +81,10 @@ export default function AdminSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
+                onClick={onClose}
+                className={`flex items-center rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? "bg-sidebar-primary text-white shadow-sm"
+                    ? "bg-[#59C087] text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
@@ -80,6 +97,32 @@ export default function AdminSidebar() {
           })}
         </nav>
       </div>
-    </aside>
+    </>
+  );
+}
+
+export default function AdminSidebar({
+  mobileOpen = false,
+  onClose,
+}: AdminSidebarProps) {
+  return (
+    <>
+      <aside className="hidden min-h-screen w-[270px] shrink-0 border-l border-border bg-white lg:flex lg:flex-col">
+        <SidebarContent />
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+            onClick={onClose}
+          />
+
+          <aside className="absolute right-0 top-0 h-full w-[270px] border-l border-border bg-white shadow-2xl">
+            <SidebarContent onClose={onClose} />
+          </aside>
+        </div>
+      )}
+    </>
   );
 }
