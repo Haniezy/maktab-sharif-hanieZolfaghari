@@ -102,6 +102,14 @@ export interface FetchArgs {
   subcategoryId?: string;
 }
 
+export interface GetAllSubcategoriesParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  categoryId?: string;
+}
+
 export type EditableFields = {
   price: string;
   quantity: string;
@@ -163,3 +171,46 @@ export interface OrderDetailsModalProps {
   onDeliver: (orderId: string) => void | Promise<void>;
   isSubmitting?: boolean;
 }
+
+export type CategoryRow = {
+  id: string;
+  name: string;
+};
+
+export type CategoryFormState = {
+  name: string;
+};
+
+export type CategoryFormErrors = Partial<Record<keyof CategoryFormState, string>>;
+
+export interface CategoryModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: () => void | Promise<void>;
+  category?: CategoryRow | null;
+}
+
+export interface DeleteCategoryModalProps {
+  isOpen: boolean;
+  handleClose: () => void;
+  onConfirm: () => void | Promise<void>;
+  isLoading?: boolean;
+  title?: string;
+  description?: string;
+}
+
+export type SubcategoryRow = {
+  id: string;
+  name: string;
+  categoryId: string;
+};
+
+export interface DeleteSubcategoryModalProps {
+  isOpen: boolean;
+  handleClose: () => void;
+  onConfirm: () => void | Promise<void>;
+  isLoading?: boolean;
+  title?: string;
+  description?: string;
+}
+

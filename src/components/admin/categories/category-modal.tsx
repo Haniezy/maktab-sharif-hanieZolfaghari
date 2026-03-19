@@ -6,7 +6,7 @@ import { Button } from "@/components/UI/Button";
 import { Input } from "@/components/UI/Input";
 import { Label } from "@/components/UI/label";
 import toast from "react-hot-toast";
-import { categoryAPI } from "@/service/api";
+import { categoryAPI } from "@/service/admin";
 import { CategoryModalProps } from "@/types/admin";
 
 export default function CategoryModal({

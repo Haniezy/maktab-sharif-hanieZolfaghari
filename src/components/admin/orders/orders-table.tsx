@@ -13,7 +13,7 @@ import {
   TableRow,
 } from "@/components/UI/table";
 
-import { orderAPI } from "@/service/api";
+import { orderAPI } from "@/service/admin";
 import { Order, OrderFilter } from "@/types/admin";
 import OrderDetailsModal from "./order-details-modal";
 

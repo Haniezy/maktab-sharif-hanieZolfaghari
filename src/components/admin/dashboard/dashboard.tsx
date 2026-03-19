@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/UI/table";
-import { productAPI, orderAPI } from "@/service/api";
+import { productAPI, orderAPI } from "@/service/admin";
 import type { Product, Order } from "@/types/admin";
 
 const LOW_STOCK_THRESHOLD = 5;
