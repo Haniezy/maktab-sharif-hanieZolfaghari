@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/UI/table";
-import { productAPI } from "@/service/api";
+import { productAPI } from "@/service/admin";
 import type {
   ChangedProduct,
   EditableFields,

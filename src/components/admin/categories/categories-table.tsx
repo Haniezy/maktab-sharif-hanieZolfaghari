@@ -14,7 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/UI/table";
-import { categoryAPI } from "@/service/api";
+import { categoryAPI } from "@/service/admin";
 import { CategoryRow } from "@/types/admin";
 
 export default function CategoriesTable() {
