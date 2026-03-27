@@ -7,6 +7,8 @@ import Image from "next/image";
 import { productAPI } from "@/service/admin";
 import { API_BASE_URL } from "@/service/api";
 import type { Product } from "@/types/admin";
+import { useCartStore } from "@/store/cart";
+import toast from "react-hot-toast";
 
 export default function ProductDetailsPage() {
   const params = useParams();
@@ -16,6 +18,7 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(1);
+  const addToCart = useCartStore((state) => state.addToCart);
 
   useEffect(() => {
     if (!productId) return;
@@ -47,7 +50,8 @@ export default function ProductDetailsPage() {
 
     const productWithImages = product as Product & { images?: string[] };
     const firstImage =
-      Array.isArray(productWithImages.images) && productWithImages.images.length > 0
+      Array.isArray(productWithImages.images) &&
+      productWithImages.images.length > 0
         ? productWithImages.images[0]
         : "";
 
@@ -58,6 +62,13 @@ export default function ProductDetailsPage() {
 
     return "";
   }, [product]);
+
+  const handleAddToCart = () => {
+    if (!product) return;
+
+    addToCart(product, count);
+    toast.success("محصول به سبد خرید اضافه شد");
+  };
 
   const categoryName = useMemo(() => {
     if (!product) return "دسته‌بندی";
@@ -72,6 +83,7 @@ export default function ProductDetailsPage() {
     if (typeof product.subcategory === "object" && product.subcategory) {
       return product.subcategory.name ?? product.subcategory.title ?? "زیرگروه";
     }
+
     return product.subcategoryName ?? "زیرگروه";
   }, [product]);
 
@@ -147,6 +159,7 @@ export default function ProductDetailsPage() {
 
               <button
                 type="button"
+                onClick={handleAddToCart}
                 className="rounded-xl bg-green-600 px-6 py-3 font-medium text-white transition hover:bg-green-700"
               >
                 افزودن به سبد خرید
@@ -155,21 +168,23 @@ export default function ProductDetailsPage() {
           </div>
 
           <div className="order-1 md:order-2">
-          <div className="relative aspect-square w-full max-w-[500px] rounded-2xl bg-gray-100">
-  <Image
-    src={productImage}
-    alt={product.name ?? "product"}
-    fill
-    className="object-contain rounded-2xl"
-    sizes="(max-width: 768px) 100vw, 400px"
-    priority
-  />
-</div>
+            <div className="relative aspect-square w-full max-w-[500px] rounded-2xl bg-gray-100">
+              <Image
+                src={productImage}
+                alt={product.name ?? "product"}
+                fill
+                className="object-contain rounded-2xl"
+                sizes="(max-width: 768px) 100vw, 400px"
+                priority
+              />
+            </div>
           </div>
         </div>
 
         <div className="mt-10 border-t border-gray-200 pt-8 text-right">
-          <h2 className="mb-4 text-xl font-bold text-gray-900">توضیحات محصول</h2>
+          <h2 className="mb-4 text-xl font-bold text-gray-900">
+            توضیحات محصول
+          </h2>
           <p className="leading-8 text-gray-600">
             {product.description ?? "توضیحاتی برای این محصول ثبت نشده است."}
           </p>

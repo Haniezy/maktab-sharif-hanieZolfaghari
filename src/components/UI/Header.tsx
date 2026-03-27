@@ -1,10 +1,12 @@
 import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useCartStore } from "@/store/cart";
 
 import { Input } from "@/components/UI/Input";
 
 export default function Header(): React.JSX.Element {
+  const totalItems = useCartStore((state) => state.totalItems());
   return (
     <header>
       <div className="h-7 w-full primary flex justify-center items-center">
@@ -52,17 +54,15 @@ export default function Header(): React.JSX.Element {
 
           <Link
             href="/cart"
-            className="flex items-center justify-center w-full sm:w-28 h-full gap-1 hover:bg-gray-200 cursor-pointer rounded-lg px-2 sm:px-0"
+            className="relative flex items-center gap-1 text-sm font-medium text-sky-600 hover:text-sky-700"
           >
-            <Image
-              src="/image/shopping-cart.svg"
-              alt="cart"
-              width={18}
-              height={18}
-            />
-            <p className="font-medium text-xs text-color whitespace-nowrap">
-              سبد خرید
-            </p>
+            <span>سبد خرید</span>
+            🛒
+            {totalItems > 0 && (
+              <span className="absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                {totalItems}
+              </span>
+            )}
           </Link>
         </div>
       </div>
