@@ -5,12 +5,18 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import ProductCard from "@/components/site/product/productCard";
+import CategorySidebar from "@/components/site/category/CategorySidebar";
 import { categoryAPI, productAPI, subcategoryAPI } from "@/service/admin";
 import type {
   CategoryOption,
   Product,
   SubcategoryOption,
 } from "@/types/admin";
+import {
+  getCategoryId,
+  getCategoryName,
+  getProductSubcategoryId,
+} from "@/lib/category";
 
 export default function CategoryPage() {
   const params = useParams();
@@ -23,32 +29,6 @@ export default function CategoryPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const getCategoryId = (category: CategoryOption) => {
-    return category._id ?? category.id ?? "";
-  };
-
-  const getCategoryName = (category: CategoryOption) => {
-    return category.name ?? category.title ?? "بدون نام";
-  };
-
-  const getSubcategoryId = (subcategory: SubcategoryOption) => {
-    return subcategory._id ?? subcategory.id ?? "";
-  };
-
-  const getSubcategoryName = (subcategory: SubcategoryOption) => {
-    return subcategory.name ?? subcategory.title ?? "بدون نام";
-  };
-
-  const getProductSubcategoryId = (product: Product) => {
-    if (typeof product.subcategory === "string") return product.subcategory;
-
-    if (product.subcategory && typeof product.subcategory === "object") {
-      return product.subcategory._id ?? product.subcategory.id ?? "";
-    }
-
-    return product.subcategoryId ?? "";
-  };
 
   useEffect(() => {
     if (!categoryId) return;
@@ -97,19 +77,33 @@ export default function CategoryPage() {
     return categories.find((category) => getCategoryId(category) === categoryId) ?? null;
   }, [categories, categoryId]);
 
+  const subcategoryProductMap = useMemo(() => {
+    const map = new Map<string, Product[]>();
+
+    products.forEach((product) => {
+      const subcategoryId = getProductSubcategoryId(product);
+      if (!subcategoryId) return;
+
+      if (!map.has(subcategoryId)) {
+        map.set(subcategoryId, []);
+      }
+
+      map.get(subcategoryId)!.push(product);
+    });
+
+    return map;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     if (!selectedSubcategoryId) return products;
-
-    return products.filter((product) => {
-      return getProductSubcategoryId(product) === selectedSubcategoryId;
-    });
-  }, [products, selectedSubcategoryId]);
+    return subcategoryProductMap.get(selectedSubcategoryId) ?? [];
+  }, [products, selectedSubcategoryId, subcategoryProductMap]);
 
   if (loading) {
     return (
-      <section className="mx-auto max-w-7xl px-4 py-10">
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center">
-          در حال بارگذاری...
+      <section className="section-shell">
+        <div className="app-card p-8 text-center text-muted-foreground">
+          در حال بارگذاری دسته‌بندی...
         </div>
       </section>
     );
@@ -117,8 +111,8 @@ export default function CategoryPage() {
 
   if (error) {
     return (
-      <section className="mx-auto max-w-7xl px-4 py-10">
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-600">
+      <section className="section-shell">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-center text-red-600">
           {error}
         </div>
       </section>
@@ -126,86 +120,49 @@ export default function CategoryPage() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10">
-      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-gray-200 bg-white p-5">
-          <h2 className="mb-4 text-right text-lg font-bold">دسته‌بندی‌ها</h2>
+    <section className="section-shell">
+      <div className="mb-8 text-right">
+        <p className="mb-2 text-sm font-medium text-primary">مرور دسته‌بندی‌ها</p>
+        <h1 className="section-title">
+          کالاهای گروه {currentCategory ? getCategoryName(currentCategory) : "دسته‌بندی"}
+        </h1>
+        <p className="section-subtitle mt-2">
+          دسته‌بندی موردنظر خودت را انتخاب کن و محصولات مرتبط را سریع‌تر پیدا کن.
+        </p>
+      </div>
 
-          <div className="space-y-6 text-right">
+      <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <CategorySidebar
+          categories={categories}
+          subcategories={subcategories}
+          categoryId={categoryId}
+          selectedSubcategoryId={selectedSubcategoryId}
+          onSelectSub={setSelectedSubcategoryId}
+        />
+
+        <div className="app-card p-5 md:p-6">
+          <div className="mb-6 flex flex-col gap-3 text-right sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="space-y-2">
-                {categories.map((category) => {
-                  const id = getCategoryId(category);
-                  const name = getCategoryName(category);
-                  const isActive = id === categoryId;
-
-                  return (
-                    <Link
-                      key={id || name}
-                      href={`/categories/${id}`}
-                      className={`block rounded-xl px-3 py-2 transition ${
-                        isActive
-                          ? "bg-black text-white"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      {name}
-                    </Link>
-                  );
-                })}
-              </div>
+              <h2 className="text-xl font-bold text-foreground">
+                {currentCategory ? getCategoryName(currentCategory) : "دسته‌بندی"}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {selectedSubcategoryId
+                  ? "نمایش محصولات زیرگروه انتخاب‌شده"
+                  : "نمایش همه محصولات این دسته"}
+              </p>
             </div>
 
-            <div>
-              <h3 className="mb-3 text-base font-bold">زیرگروه‌ها</h3>
-
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubcategoryId(null)}
-                  className={`block w-full rounded-xl px-3 py-2 text-right transition ${
-                    selectedSubcategoryId === null
-                      ? "bg-gray-900 text-white"
-                      : "text-gray-700 hover:bg-gray-100"
-                  }`}
-                >
-                  همه محصولات
-                </button>
-
-                {subcategories.map((subcategory) => {
-                  const id = getSubcategoryId(subcategory);
-                  const name = getSubcategoryName(subcategory);
-                  const isActive = selectedSubcategoryId === id;
-
-                  return (
-                    <button
-                      key={id || name}
-                      type="button"
-                      onClick={() => setSelectedSubcategoryId(id)}
-                      className={`block w-full rounded-xl px-3 py-2 text-right transition ${
-                        isActive
-                          ? "bg-gray-900 text-white"
-                          : "text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      {name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6">
-          <div className="mb-6 flex items-center justify-between">
-            <h1 className="text-right text-2xl font-bold">
-              کالاهای گروه {currentCategory ? getCategoryName(currentCategory) : "دسته‌بندی"}
-            </h1>
+            <Link
+              href="/shop/products"
+              className="app-button-secondary w-fit self-start sm:self-auto"
+            >
+              همه محصولات
+            </Link>
           </div>
 
           {filteredProducts.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-gray-300 p-10 text-center text-gray-500">
+            <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
               محصولی برای این دسته‌بندی پیدا نشد
             </div>
           ) : (

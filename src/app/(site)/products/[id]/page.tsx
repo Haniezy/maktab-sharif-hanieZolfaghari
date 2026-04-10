@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import toast from "react-hot-toast";
+
 import { productAPI } from "@/service/admin";
-import { API_BASE_URL } from "@/service/api";
 import type { Product } from "@/types/admin";
 import { useCartStore } from "@/store/cart";
-import toast from "react-hot-toast";
+import {
+  getCategoryName,
+  getProductImage,
+  getProductPrice,
+  getSubcategoryName,
+} from "@/lib/product";
 
 export default function ProductDetailsPage() {
   const params = useParams();
@@ -18,6 +24,7 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(1);
+
   const addToCart = useCartStore((state) => state.addToCart);
 
   useEffect(() => {
@@ -40,29 +47,6 @@ export default function ProductDetailsPage() {
     fetchProduct();
   }, [productId]);
 
-  const productImage = useMemo(() => {
-    if (!product) return "";
-
-    if (typeof product.thumbnail === "string" && product.thumbnail.trim()) {
-      if (product.thumbnail.startsWith("http")) return product.thumbnail;
-      return `${API_BASE_URL}/images/products/thumbnails/${product.thumbnail}`;
-    }
-
-    const productWithImages = product as Product & { images?: string[] };
-    const firstImage =
-      Array.isArray(productWithImages.images) &&
-      productWithImages.images.length > 0
-        ? productWithImages.images[0]
-        : "";
-
-    if (typeof firstImage === "string" && firstImage.trim()) {
-      if (firstImage.startsWith("http")) return firstImage;
-      return `${API_BASE_URL}/images/products/images/${firstImage}`;
-    }
-
-    return "";
-  }, [product]);
-
   const handleAddToCart = () => {
     if (!product) return;
 
@@ -70,58 +54,70 @@ export default function ProductDetailsPage() {
     toast.success("محصول به سبد خرید اضافه شد");
   };
 
-  const categoryName = useMemo(() => {
-    if (!product) return "دسته‌بندی";
-    if (typeof product.category === "object" && product.category) {
-      return product.category.name ?? product.category.title ?? "دسته‌بندی";
-    }
-    return product.categoryName ?? "دسته‌بندی";
-  }, [product]);
-
-  const subcategoryName = useMemo(() => {
-    if (!product) return "زیرگروه";
-    if (typeof product.subcategory === "object" && product.subcategory) {
-      return product.subcategory.name ?? product.subcategory.title ?? "زیرگروه";
-    }
-
-    return product.subcategoryName ?? "زیرگروه";
-  }, [product]);
-
-  const price = useMemo(() => {
-    return Number(product?.price ?? 0).toLocaleString("fa-IR");
-  }, [product]);
-
-  const increaseCount = () => {
-    setCount((prev) => prev + 1);
-  };
-
-  const decreaseCount = () => {
-    setCount((prev) => (prev > 1 ? prev - 1 : 1));
-  };
+  const increaseCount = () => setCount((prev) => prev + 1);
+  const decreaseCount = () => setCount((prev) => (prev > 1 ? prev - 1 : 1));
 
   if (loading) {
-    return <div className="p-10 text-center">در حال بارگذاری...</div>;
+    return (
+      <section className="section-shell">
+        <div className="app-card p-10 text-center text-muted-foreground">
+          در حال بارگذاری محصول...
+        </div>
+      </section>
+    );
   }
 
   if (error) {
-    return <div className="p-10 text-red-500">{error}</div>;
+    return (
+      <section className="section-shell">
+        <div className="rounded-3xl border border-red-200 bg-red-50 p-5 text-red-600">
+          {error}
+        </div>
+      </section>
+    );
   }
 
   if (!product) {
-    return <div className="p-10 text-gray-500">محصول یافت نشد</div>;
+    return (
+      <section className="section-shell">
+        <div className="rounded-3xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          محصول یافت نشد
+        </div>
+      </section>
+    );
   }
 
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-10">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
-        <div className="grid gap-8 md:grid-cols-2">
-          <div className="order-2 text-right md:order-1">
-            <h1 className="mb-4 text-2xl font-bold text-gray-900">
-              {product.name ?? "بدون نام"}
-            </h1>
+  const productImage = getProductImage(product);
+  const categoryName = getCategoryName(product);
+  const subcategoryName = getSubcategoryName(product);
+  const price = getProductPrice(product);
 
-            <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-              <Link href="/" className="hover:text-sky-600">
+  return (
+    <section className="section-shell">
+      <div className="app-card p-6 md:p-8">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div className="flex items-center justify-center">
+            <div className="relative w-full max-w-[420px] aspect-square rounded-[28px] border border-border bg-[linear-gradient(180deg,#ffffff_0%,#f7faf7_100%)] p-4">
+              {productImage ? (
+                <Image
+                  src={productImage}
+                  alt={product.name ?? "product"}
+                  fill
+                  className="object-contain p-6 rounded-[24px] transition duration-300 hover:scale-[1.02]"
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  priority
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-[24px] text-muted-foreground">
+                  بدون تصویر
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="text-right">
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <Link href="/" className="hover:text-primary">
                 خانه
               </Link>
               <span>/</span>
@@ -130,28 +126,36 @@ export default function ProductDetailsPage() {
               <span>{subcategoryName}</span>
             </div>
 
-            <p className="mb-6 text-2xl font-bold text-gray-900">
-              {price} تومان
-            </p>
+            <h1 className="mb-4 text-2xl font-bold leading-8 text-foreground">
+              {product.name ?? "بدون نام"}
+            </h1>
 
-            <div className="mb-6 flex flex-wrap items-center gap-4">
-              <div className="flex items-center overflow-hidden rounded-xl border border-gray-300">
+            <div className="mb-6 flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">قیمت محصول</span>
+
+              <span className="text-2xl font-bold text-primary">
+                {price} تومان
+              </span>
+            </div>
+
+            <div className="mb-8 flex flex-wrap items-center gap-4">
+              <div className="flex items-center overflow-hidden rounded-2xl border border-border">
                 <button
                   type="button"
                   onClick={increaseCount}
-                  className="px-4 py-2 text-lg font-bold text-gray-700 hover:bg-gray-100"
+                  className="px-4 py-2 text-lg font-bold hover:bg-secondary"
                 >
                   +
                 </button>
 
-                <span className="min-w-12 border-x border-gray-300 px-4 py-2 text-center">
+                <span className="min-w-12 border-x border-border px-4 py-2 text-center">
                   {count}
                 </span>
 
                 <button
                   type="button"
                   onClick={decreaseCount}
-                  className="px-4 py-2 text-lg font-bold text-gray-700 hover:bg-gray-100"
+                  className="px-4 py-2 text-lg font-bold hover:bg-secondary"
                 >
                   -
                 </button>
@@ -160,32 +164,20 @@ export default function ProductDetailsPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="rounded-xl bg-green-600 px-6 py-3 font-medium text-white transition hover:bg-green-700"
+                className="app-button-primary h-12 px-6"
               >
                 افزودن به سبد خرید
               </button>
             </div>
           </div>
-
-          <div className="order-1 md:order-2">
-            <div className="relative aspect-square w-full max-w-[500px] rounded-2xl bg-gray-100">
-              <Image
-                src={productImage}
-                alt={product.name ?? "product"}
-                fill
-                className="object-contain rounded-2xl"
-                sizes="(max-width: 768px) 100vw, 400px"
-                priority
-              />
-            </div>
-          </div>
         </div>
 
-        <div className="mt-10 border-t border-gray-200 pt-8 text-right">
-          <h2 className="mb-4 text-xl font-bold text-gray-900">
+        <div className="mt-10 border-t border-border pt-8 text-right">
+          <h2 className="mb-4 text-xl font-bold text-foreground">
             توضیحات محصول
           </h2>
-          <p className="leading-8 text-gray-600">
+
+          <p className="leading-8 text-muted-foreground">
             {product.description ?? "توضیحاتی برای این محصول ثبت نشده است."}
           </p>
         </div>

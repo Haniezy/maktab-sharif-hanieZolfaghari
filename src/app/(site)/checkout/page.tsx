@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 
 import { checkoutSchema } from "@/lib/validation/checkout";
+import { useCartStore } from "@/store/cart";
+import FormField from "@/components/UI/FormField";
 
 type CheckoutField =
   | "firstName"
@@ -25,6 +27,9 @@ export default function CheckoutPage() {
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+
+  const items = useCartStore((s) => s.items);
+  const totalPrice = useCartStore((s) => s.totalPrice());
 
   const handleChange = (key: CheckoutField, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -50,133 +55,120 @@ export default function CheckoutPage() {
       return;
     }
 
-    console.log("CHECKOUT FORM:", form);
-    toast.success("اطلاعات سفارش ثبت شد");
+    toast.success("سفارش با موفقیت ثبت شد");
   };
 
   return (
-    <section className="mx-auto max-w-5xl px-4 py-10">
-      <div className="rounded-2xl border border-gray-200 bg-white p-6 md:p-8">
-        <h1 className="mb-8 text-right text-2xl font-bold">نهایی کردن خرید</h1>
+    <section className="section-shell">
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* FORM */}
+        <div className="app-card p-6 md:p-8 lg:col-span-2">
+          <h1 className="mb-8 text-right text-2xl font-bold">
+            نهایی کردن خرید
+          </h1>
 
-        <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-2">
-            <label htmlFor="firstName" className="block text-right text-sm font-medium">
-              نام
-            </label>
-            <input
-              id="firstName"
-              type="text"
-              value={form.firstName}
-              onChange={(e) => handleChange("firstName", e.target.value)}
-              className={`w-full rounded-xl border px-4 py-3 outline-none ${
-                fieldErrors.firstName
-                  ? "border-red-500"
-                  : "border-gray-300 focus:border-black"
-              }`}
-            />
-            {fieldErrors.firstName && (
-              <p className="text-right text-xs text-red-600">{fieldErrors.firstName}</p>
+          <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-2">
+            <FormField label="نام" error={fieldErrors.firstName}>
+              <input
+                value={form.firstName}
+                onChange={(e) =>
+                  handleChange("firstName", e.target.value)
+                }
+                className={`app-input ${
+                  fieldErrors.firstName && "border-red-500"
+                }`}
+              />
+            </FormField>
+
+            <FormField label="نام خانوادگی" error={fieldErrors.lastName}>
+              <input
+                value={form.lastName}
+                onChange={(e) =>
+                  handleChange("lastName", e.target.value)
+                }
+                className={`app-input ${
+                  fieldErrors.lastName && "border-red-500"
+                }`}
+              />
+            </FormField>
+
+            <FormField label="آدرس" error={fieldErrors.address}>
+              <textarea
+                value={form.address}
+                onChange={(e) =>
+                  handleChange("address", e.target.value)
+                }
+                className={`app-input min-h-[120px] ${
+                  fieldErrors.address && "border-red-500"
+                }`}
+              />
+            </FormField>
+
+            <FormField label="تلفن همراه" error={fieldErrors.phoneNumber}>
+              <input
+                value={form.phoneNumber}
+                onChange={(e) =>
+                  handleChange("phoneNumber", e.target.value)
+                }
+                placeholder="09xxxxxxxxx"
+                className={`app-input ${
+                  fieldErrors.phoneNumber && "border-red-500"
+                }`}
+              />
+            </FormField>
+
+            <FormField label="تاریخ تحویل" error={fieldErrors.deliveryDate}>
+              <input
+                type="date"
+                value={form.deliveryDate}
+                onChange={(e) =>
+                  handleChange("deliveryDate", e.target.value)
+                }
+                className={`app-input ${
+                  fieldErrors.deliveryDate && "border-red-500"
+                }`}
+              />
+            </FormField>
+
+            {formError && (
+              <div className="md:col-span-2 text-sm text-red-500">
+                {formError}
+              </div>
             )}
-          </div>
 
-          <div className="space-y-2">
-            <label htmlFor="lastName" className="block text-right text-sm font-medium">
-              نام خانوادگی
-            </label>
-            <input
-              id="lastName"
-              type="text"
-              value={form.lastName}
-              onChange={(e) => handleChange("lastName", e.target.value)}
-              className={`w-full rounded-xl border px-4 py-3 outline-none ${
-                fieldErrors.lastName
-                  ? "border-red-500"
-                  : "border-gray-300 focus:border-black"
-              }`}
-            />
-            {fieldErrors.lastName && (
-              <p className="text-right text-xs text-red-600">{fieldErrors.lastName}</p>
-            )}
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <label htmlFor="address" className="block text-right text-sm font-medium">
-              آدرس
-            </label>
-            <textarea
-              id="address"
-              value={form.address}
-              onChange={(e) => handleChange("address", e.target.value)}
-              className={`min-h-[120px] w-full rounded-xl border px-4 py-3 outline-none ${
-                fieldErrors.address
-                  ? "border-red-500"
-                  : "border-gray-300 focus:border-black"
-              }`}
-            />
-            {fieldErrors.address && (
-              <p className="text-right text-xs text-red-600">{fieldErrors.address}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="phoneNumber" className="block text-right text-sm font-medium">
-              تلفن همراه
-            </label>
-            <input
-              id="phoneNumber"
-              type="text"
-              value={form.phoneNumber}
-              onChange={(e) => handleChange("phoneNumber", e.target.value)}
-              className={`w-full rounded-xl border px-4 py-3 outline-none ${
-                fieldErrors.phoneNumber
-                  ? "border-red-500"
-                  : "border-gray-300 focus:border-black"
-              }`}
-              placeholder="09xxxxxxxxx"
-            />
-            {fieldErrors.phoneNumber && (
-              <p className="text-right text-xs text-red-600">{fieldErrors.phoneNumber}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="deliveryDate" className="block text-right text-sm font-medium">
-              تاریخ تحویل
-            </label>
-            <input
-              id="deliveryDate"
-              type="date"
-              value={form.deliveryDate}
-              onChange={(e) => handleChange("deliveryDate", e.target.value)}
-              className={`w-full rounded-xl border px-4 py-3 outline-none ${
-                fieldErrors.deliveryDate
-                  ? "border-red-500"
-                  : "border-gray-300 focus:border-black"
-              }`}
-            />
-            {fieldErrors.deliveryDate && (
-              <p className="text-right text-xs text-red-600">
-                {fieldErrors.deliveryDate}
-              </p>
-            )}
-          </div>
-
-          {formError && (
             <div className="md:col-span-2">
-              <p className="text-right text-sm text-red-600">{formError}</p>
+              <button className="app-button-primary w-full py-3">
+                پرداخت
+              </button>
             </div>
-          )}
+          </form>
+        </div>
 
-          <div className="md:col-span-2 flex justify-center pt-4">
-            <button
-              type="submit"
-              className="rounded-xl bg-green-600 px-10 py-3 font-medium text-white transition hover:bg-green-700"
-            >
-              پرداخت
-            </button>
+        {/* SUMMARY */}
+        <div className="app-card h-fit p-6">
+          <h2 className="mb-6 text-lg font-bold">خلاصه سفارش</h2>
+
+          <div className="space-y-3 text-sm mb-4">
+            {items.map((item) => (
+              <div
+                key={item.productId}
+                className="flex justify-between text-muted-foreground"
+              >
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
+                <span>
+                  {(item.price * item.quantity).toLocaleString("fa-IR")}
+                </span>
+              </div>
+            ))}
           </div>
-        </form>
+
+          <div className="border-t pt-4 flex justify-between font-bold">
+            <span>جمع کل</span>
+            <span>{totalPrice.toLocaleString("fa-IR")} تومان</span>
+          </div>
+        </div>
       </div>
     </section>
   );

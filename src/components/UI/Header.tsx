@@ -1,73 +1,98 @@
-import type React from "react";
+"use client";
+
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cart";
-
 import { Input } from "@/components/UI/Input";
 
-export default function Header(): React.JSX.Element {
+export default function Header() {
+  const router = useRouter();
   const totalItems = useCartStore((state) => state.totalItems());
+  const [searchValue, setSearchValue] = useState("");
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+
+    const value = searchValue.trim();
+
+    if (!value) {
+      router.push("/shop/products");
+      return;
+    }
+
+    router.push(`/shop/products?search=${encodeURIComponent(value)}`);
+  };
+
   return (
-    <header>
-      <div className="h-7 w-full primary flex justify-center items-center">
-        <p className="font-normal text-xs text-white text-center px-2">
-          با عضویت در کاستومی، اولین سفارش خود را "رایگان" تحویل بگیرید
-        </p>
-      </div>
-
-      <div className="mr-2 flex flex-col sm:flex-row items-center mt-3 justify-between gap-4 sm:gap-0 px-4 sm:px-0">
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="rounded-4xl w-10 h-10 sm:w-12 sm:h-12 bg-black flex items-center justify-center">
-              <img src="/image/Vector.svg" alt="appLogo" />
-            </div>
-
-            <div className="mt-1 sm:mt-2">
-              <img
-                className="w-24 sm:max-w-20"
-                src="/image/کاستومی.svg"
-                alt="appName"
-              />
-              <sup className="text-[10px]">فروشگاه اینترنتی</sup>
-            </div>
-          </Link>
-        </div>
-
-        <div className="w-full max-w-md">
-          <Input
-            type="text"
-            placeholder="جستجو"
-            className="placeholder:text-red-800"
-          />
-        </div>
-
-        <div className="flex justify-around items-center w-full sm:w-60 h-10 gap-2 sm:gap-4 mt-3 sm:mt-0">
-          <Link
-            href="/user-login"
-            className="flex items-center justify-center w-full sm:w-28 h-full gap-1 hover:bg-gray-200 cursor-pointer rounded-lg px-2 sm:px-0"
-          >
-            <img src="/image/Login.svg" alt="login" />
-            <p className="font-medium text-xs text-color whitespace-nowrap">
-              ورود | ثبت نام
-            </p>
-          </Link>
-
-          <Link
-            href="/cart"
-            className="relative flex items-center gap-1 text-sm font-medium text-sky-600 hover:text-sky-700"
-          >
-            <span>سبد خرید</span>
-            🛒
-            {totalItems > 0 && (
-              <span className="absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                {totalItems}
-              </span>
-            )}
-          </Link>
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur">
+      <div className="border-b border-border/60 bg-secondary/60">
+        <div className="section-shell py-2">
+          <p className="text-center text-xs text-muted-foreground">
+            با عضویت در کاستومی، اولین سفارش خود را رایگان تحویل بگیرید
+          </p>
         </div>
       </div>
 
-      <hr className="mt-8" />
+      <div className="section-shell py-4">
+        <div className="app-card flex flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+          <div className="flex items-center justify-between gap-3 lg:min-w-fit">
+            <Link href="/" className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary shadow-sm">
+                <Image
+                  src="/image/Vector.svg"
+                  alt="appLogo"
+                  width={22}
+                  height={22}
+                  className="h-auto w-auto"
+                />
+              </div>
+
+              <div className="text-right">
+                <p className="text-lg font-bold text-foreground sm:text-xl">
+                  کاستومی
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  فروشگاه اینترنتی
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          <form onSubmit={handleSearch} className="w-full lg:max-w-xl">
+            <Input
+              type="text"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              placeholder="دنبال چه چیزی می‌گردی؟"
+              className="app-input h-12 rounded-2xl border-input bg-white pr-4"
+            />
+          </form>
+
+          <div className="flex items-center justify-between gap-3 sm:justify-end">
+            <Link
+              href="/user-login"
+              className="app-button-secondary h-12 min-w-[132px] rounded-2xl px-4"
+            >
+              <span className="text-sm font-medium">ورود | ثبت نام</span>
+            </Link>
+
+            <Link
+              href="/cart"
+              className="relative inline-flex h-12 min-w-[110px] items-center justify-center rounded-2xl border border-border bg-card px-4 text-sm font-medium text-foreground transition hover:bg-secondary"
+            >
+              <span>سبد خرید</span>
+
+              {totalItems > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground shadow-sm">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

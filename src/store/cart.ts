@@ -1,31 +1,10 @@
 import { create } from "zustand";
 
 import type { Product } from "@/types/admin";
-
-export type CartItem = {
-  productId: string;
-  name: string;
-  price: number;
-  image?: string;
-  quantity: number;
-  product: Product;
-};
-
-type CartStore = {
-  items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  increaseQuantity: (productId: string) => void;
-  decreaseQuantity: (productId: string) => void;
-  removeFromCart: (productId: string) => void;
-  clearCart: () => void;
-  totalItems: () => number;
-  totalPrice: () => number;
-};
+import type { CartStore } from "@/types/cart";
 
 const getProductId = (product: Product) => product._id ?? product.id ?? "";
-
 const getProductName = (product: Product) => product.name ?? "بدون نام";
-
 const getProductPrice = (product: Product) => Number(product.price ?? 0);
 
 export const useCartStore = create<CartStore>((set, get) => ({
