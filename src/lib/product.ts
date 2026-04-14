@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "@/service/api";
+import { API_BASE_URL } from "@/lib/api";
 import type { Product } from "@/types/admin";
 
 type ProductWithImages = Product & {

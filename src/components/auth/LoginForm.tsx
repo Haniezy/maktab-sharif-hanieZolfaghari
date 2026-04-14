@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 
 import { login } from "@/lib/auth";
 import { loginSchema } from "@/lib/validation/auth";
+import { useAuthStore } from "@/store/auth";
 
 import AuthShell from "./AuthShell";
 
@@ -13,6 +14,8 @@ type FieldErrors = Partial<Record<"username" | "password", string>>;
 
 export default function LoginForm() {
   const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -40,11 +43,30 @@ export default function LoginForm() {
 
     try {
       setLoading(true);
-      await login(username.trim(), password);
+
+      const res = await login(username.trim(), password);
+
+      const token = res?.token?.accessToken;
+      const user = res?.data?.user;
+
+      if (!token || !user) {
+        throw new Error("اطلاعات ورود ناقص است.");
+      }
+
+      if (user.role !== "USER") {
+        clearAuth();
+        throw new Error("برای ورود مدیر از صفحه ورود مدیریت استفاده کنید.");
+      }
+
+      setAuth({ user, token });
+
       toast.success("ورود موفقیت‌آمیز بود");
       router.replace("/");
     } catch (err: any) {
-      const msg = err?.response?.data?.message || "ورود ناموفق بود.";
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "ورود ناموفق بود.";
       setFormError(msg);
       toast.error(msg);
     } finally {
@@ -62,8 +84,8 @@ export default function LoginForm() {
       footerHref="/user-signup"
       sideTitle="خرید راحت و سریع"
       sideDescription="با ورود به حساب، مدیریت سفارش‌ها و تجربه خرید شما ساده‌تر می‌شود."
-      sideButtonText="ساخت حساب"
-      sideButtonHref="/user-signup"
+      sideButtonText="ورود مدیر"
+      sideButtonHref="/admin-login"
     >
       <form onSubmit={onSubmit} className="space-y-5">
         <div className="space-y-3">
@@ -82,9 +104,7 @@ export default function LoginForm() {
           />
 
           {fieldErrors.username && (
-            <p className="text-xs text-red-500">
-              {fieldErrors.username}
-            </p>
+            <p className="text-xs text-red-500">{fieldErrors.username}</p>
           )}
         </div>
 
@@ -114,15 +134,11 @@ export default function LoginForm() {
           />
 
           {fieldErrors.password && (
-            <p className="text-xs text-red-500">
-              {fieldErrors.password}
-            </p>
+            <p className="text-xs text-red-500">{fieldErrors.password}</p>
           )}
         </div>
 
-        {formError && (
-          <p className="text-sm text-red-500">{formError}</p>
-        )}
+        {formError && <p className="text-sm text-red-500">{formError}</p>}
 
         <button
           type="submit"
@@ -131,6 +147,17 @@ export default function LoginForm() {
         >
           {loading ? "در حال ورود..." : "ورود"}
         </button>
+
+        <div className="text-center text-sm text-muted-foreground">
+          <span>ورود مدیر؟ </span>
+          <button
+            type="button"
+            onClick={() => router.push("/admin-login")}
+            className="font-medium text-primary hover:underline"
+          >
+            ورود به پنل مدیریت
+          </button>
+        </div>
       </form>
     </AuthShell>
   );

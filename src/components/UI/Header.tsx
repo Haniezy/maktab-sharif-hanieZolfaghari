@@ -6,11 +6,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cart";
 import { Input } from "@/components/UI/Input";
+import { useAuthStore } from "@/store/auth";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 export default function Header() {
   const router = useRouter();
   const totalItems = useCartStore((state) => state.totalItems());
   const [searchValue, setSearchValue] = useState("");
+  const user = useAuthStore((state) => state.user);
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -71,12 +74,24 @@ export default function Header() {
           </form>
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            <Link
-              href="/user-login"
-              className="app-button-secondary h-12 min-w-[132px] rounded-2xl px-4"
-            >
-              <span className="text-sm font-medium">ورود | ثبت نام</span>
-            </Link>
+            {user ? (
+                <div className="flex items-center gap-2">
+                <span className="text-sm">{user.firstname}</span>
+            
+                <LogoutButton
+                  redirectTo="/user-login"
+                  className="app-button-secondary h-12 px-4 rounded-2xl"
+                />
+              </div>
+            
+            ) : (
+              <Link
+                href="/user-login"
+                className="app-button-secondary h-12 min-w-[132px] rounded-2xl px-4"
+              >
+                <span className="text-sm font-medium">ورود | ثبت نام</span>
+              </Link>
+            )}
 
             <Link
               href="/cart"

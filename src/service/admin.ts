@@ -1,5 +1,5 @@
 import { GetAllSubcategoriesParams } from "@/types/admin"
-import api from "./api"
+import api from "@/lib/api"
 
 // Product API calls
 export const productAPI = {

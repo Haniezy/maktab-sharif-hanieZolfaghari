@@ -5,6 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Menu, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useAuthStore } from "@/store/auth";
+import LogoutButton from "@/components/auth/LogoutButton";
+
 const pageContent: Record<string, { title: string; description: string }> = {
   "/dashboard": {
     title: "داشبورد",
@@ -32,6 +35,7 @@ export default function Header({ onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const user = useAuthStore((state) => state.user);
 
   const currentPage = pageContent[pathname] ?? {
     title: "پنل مدیریت",
@@ -61,10 +65,9 @@ export default function Header({ onOpenSidebar }: HeaderProps) {
       params.delete("page");
 
       const queryString = params.toString();
-      router.replace(
-        queryString ? `${pathname}?${queryString}` : pathname,
-        { scroll: false }
-      );
+      router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        scroll: false,
+      });
     }, 400);
 
     return () => clearTimeout(timer);
@@ -133,13 +136,22 @@ export default function Header({ onOpenSidebar }: HeaderProps) {
               </div>
             )}
 
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              بازگشت به سایت
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-border bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                بازگشت به سایت
+              </Link>
+
+              {user && (
+                <LogoutButton
+                  redirectTo="/admin-login"
+                  className="inline-flex items-center justify-center self-start rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>

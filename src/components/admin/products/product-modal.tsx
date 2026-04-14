@@ -45,7 +45,7 @@ import {
   getRequiredErrors,
   validateProductForm,
 } from "@/lib/validation/product.validation";
-import { API_BASE_URL } from "@/service/api";
+import { API_BASE_URL } from "@/lib/api";
 
 const INITIAL_FORM_STATE: ProductFormState = {
   name: "",

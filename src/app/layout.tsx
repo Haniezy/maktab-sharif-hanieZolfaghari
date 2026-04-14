@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { Toaster } from 'react-hot-toast';
-
+import AuthHydrator from "@/components/auth/AuthHydrator";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -54,6 +54,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${myLocalFont.variable} antialiased`}
       >
+        <AuthHydrator />
         {children}
         <Toaster position="bottom-center" reverseOrder={false} />
       </body>

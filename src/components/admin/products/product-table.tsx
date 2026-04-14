@@ -36,7 +36,7 @@ import type {
 
 import ProductModal from "./product-modal";
 import DeleteProductModal from "./delete-product-modal";
-import { API_BASE_URL } from "@/service/api";
+import { API_BASE_URL } from "@/lib/api";
 
 const DEFAULT_LIMIT = 10;
 

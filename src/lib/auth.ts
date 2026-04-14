@@ -1,10 +1,11 @@
-import api from "@/service/api";
+import api from "@/lib/api";
+import type { LoginResponse } from "@/types/auth";
 
-export async function login(username: string, password: string) {
+export async function login(
+  username: string,
+  password: string
+): Promise<LoginResponse> {
   const res = await api.post("/api/auth/login", { username, password });
-
-  localStorage.setItem("accessToken", res.data.token.accessToken);
-
   return res.data;
 }
 

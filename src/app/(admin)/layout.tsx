@@ -13,7 +13,6 @@ export default function SiteLayout({
 }) {
   const pathname = usePathname();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-
   const isAdminLoginPage = pathname.includes("/admin-login");
 
   if (isAdminLoginPage) {
