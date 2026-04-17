@@ -25,10 +25,11 @@ export interface LoginResponse {
 }
 
 export interface AuthState {
-  user: AuthUser | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  setAuth: (payload: { user: AuthUser; token: string }) => void;
-  clearAuth: () => void;
-  hydrateAuth: () => void;
-}
+    user: AuthUser | null;
+    token: string | null;
+    isAuthenticated: boolean;
+    hasHydrated: boolean;
+    setAuth: (payload: { user: AuthUser; token: string }) => void;
+    clearAuth: () => void;
+    hydrateAuth: () => void;
+  }

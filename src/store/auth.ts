@@ -9,6 +9,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: null,
   isAuthenticated: false,
+  hasHydrated: false,
 
   setAuth: ({ user, token }) => {
     localStorage.setItem(AUTH_TOKEN_KEY, token);
@@ -18,6 +19,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       user,
       token,
       isAuthenticated: true,
+      hasHydrated: true,
     });
   },
 
@@ -29,6 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       user: null,
       token: null,
       isAuthenticated: false,
+      hasHydrated: true,
     });
   },
 
@@ -43,6 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: null,
         token: null,
         isAuthenticated: false,
+        hasHydrated: true,
       });
       return;
     }
@@ -54,6 +58,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         user,
         token,
         isAuthenticated: true,
+        hasHydrated: true,
       });
     } catch {
       localStorage.removeItem(AUTH_TOKEN_KEY);
@@ -63,6 +68,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         user: null,
         token: null,
         isAuthenticated: false,
+        hasHydrated: true,
       });
     }
   },

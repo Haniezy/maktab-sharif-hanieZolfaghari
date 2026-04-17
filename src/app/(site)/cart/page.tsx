@@ -4,14 +4,32 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { useCartStore } from "@/store/cart";
-import { getProductImage, getProductPrice } from "@/lib/product";
+import { useAuthStore } from "@/store/auth";
+import { getCartUserKey } from "@/lib/cart";
 
 export default function CartPage() {
-  const items = useCartStore((state) => state.items);
+  const user = useAuthStore((state) => state.user);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  const itemsByUserId = useCartStore((state) => state.itemsByUserId);
+  const totalPriceFn = useCartStore((state) => state.totalPrice);
   const removeFromCart = useCartStore((state) => state.removeFromCart);
   const increaseQuantity = useCartStore((state) => state.increaseQuantity);
   const decreaseQuantity = useCartStore((state) => state.decreaseQuantity);
-  const totalPrice = useCartStore((state) => state.totalPrice());
+
+  if (!hasHydrated) {
+    return (
+      <section className="section-shell">
+        <div className="app-card p-12 text-center text-muted-foreground">
+          در حال بارگذاری سبد خرید...
+        </div>
+      </section>
+    );
+  }
+
+  const cartUserKey = getCartUserKey(user);
+  const items = itemsByUserId[cartUserKey] ?? [];
+  const totalPrice = totalPriceFn(cartUserKey);
 
   if (items.length === 0) {
     return (
@@ -37,7 +55,6 @@ export default function CartPage() {
           </h1>
 
           {items.map((item) => {
-            const image = getProductImage(item.product);
             const rowTotal = item.price * item.quantity;
 
             return (
@@ -47,9 +64,9 @@ export default function CartPage() {
               >
                 <div className="flex items-center gap-4">
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-muted">
-                    {image ? (
+                    {item.image ? (
                       <Image
-                        src={image}
+                        src={item.image}
                         alt={item.name}
                         fill
                         className="object-contain p-3"
@@ -68,7 +85,7 @@ export default function CartPage() {
                     </p>
 
                     <p className="text-sm text-muted-foreground">
-                      {getProductPrice(item.product)} تومان
+                      {item.price.toLocaleString("fa-IR")} تومان
                     </p>
                   </div>
                 </div>
@@ -77,7 +94,7 @@ export default function CartPage() {
                   <div className="flex items-center overflow-hidden rounded-2xl border border-border">
                     <button
                       type="button"
-                      onClick={() => increaseQuantity(item.productId)}
+                      onClick={() => increaseQuantity(cartUserKey, item.productId)}
                       className="px-3 py-1 hover:bg-secondary"
                     >
                       +
@@ -87,7 +104,7 @@ export default function CartPage() {
 
                     <button
                       type="button"
-                      onClick={() => decreaseQuantity(item.productId)}
+                      onClick={() => decreaseQuantity(cartUserKey, item.productId)}
                       className="px-3 py-1 hover:bg-secondary"
                     >
                       -
@@ -100,7 +117,7 @@ export default function CartPage() {
 
                   <button
                     type="button"
-                    onClick={() => removeFromCart(item.productId)}
+                    onClick={() => removeFromCart(cartUserKey, item.productId)}
                     className="text-sm text-red-500 hover:underline"
                   >
                     حذف

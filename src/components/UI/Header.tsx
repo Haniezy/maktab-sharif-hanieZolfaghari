@@ -4,16 +4,31 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+
 import { useCartStore } from "@/store/cart";
 import { Input } from "@/components/UI/Input";
 import { useAuthStore } from "@/store/auth";
 import LogoutButton from "@/components/auth/LogoutButton";
+import { getCartUserKey } from "@/lib/cart";
 
 export default function Header() {
   const router = useRouter();
-  const totalItems = useCartStore((state) => state.totalItems());
-  const [searchValue, setSearchValue] = useState("");
+
   const user = useAuthStore((state) => state.user);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  const itemsByUserId = useCartStore((state) => state.itemsByUserId);
+
+  const [searchValue, setSearchValue] = useState("");
+
+  const safeUser = hasHydrated ? user : null;
+  const cartUserKey = getCartUserKey(safeUser);
+
+  const currentCartItems = hasHydrated ? itemsByUserId[cartUserKey] ?? [] : [];
+  const safeTotalItems = currentCartItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   const handleSearch = (e: FormEvent) => {
     e.preventDefault();
@@ -74,16 +89,15 @@ export default function Header() {
           </form>
 
           <div className="flex items-center justify-between gap-3 sm:justify-end">
-            {user ? (
-                <div className="flex items-center gap-2">
-                <span className="text-sm">{user.firstname}</span>
-            
+            {safeUser ? (
+              <div className="flex items-center gap-2">
+                <span className="text-sm">{safeUser.firstname}</span>
+
                 <LogoutButton
                   redirectTo="/user-login"
-                  className="app-button-secondary h-12 px-4 rounded-2xl"
+                  className="app-button-secondary h-12 rounded-2xl px-4"
                 />
               </div>
-            
             ) : (
               <Link
                 href="/user-login"
@@ -99,9 +113,9 @@ export default function Header() {
             >
               <span>سبد خرید</span>
 
-              {totalItems > 0 && (
+              {safeTotalItems > 0 && (
                 <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground shadow-sm">
-                  {totalItems}
+                  {safeTotalItems}
                 </span>
               )}
             </Link>

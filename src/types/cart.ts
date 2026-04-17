@@ -1,25 +1,29 @@
-import type { Product } from "@/types/admin";
-
 export type CartItem = {
   productId: string;
   name: string;
   price: number;
   image?: string;
   quantity: number;
-  product: Product;
+};
+
+export type AddToCartPayload = {
+  productId: string;
+  name: string;
+  price: number;
+  image?: string;
+  quantity?: number;
 };
 
 export type CartStore = {
-  items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  increaseQuantity: (productId: string) => void;
-  decreaseQuantity: (productId: string) => void;
-  removeFromCart: (productId: string) => void;
-  clearCart: () => void;
-  totalItems: () => number;
-  totalPrice: () => number;
-};
+  itemsByUserId: Record<string, CartItem[]>;
 
-export type ProductCardProps = {
-    product: Product;
-  };
+  getCartItems: (userKey: string) => CartItem[];
+  addToCart: (userKey: string, payload: AddToCartPayload) => void;
+  increaseQuantity: (userKey: string, productId: string) => void;
+  decreaseQuantity: (userKey: string, productId: string) => void;
+  removeFromCart: (userKey: string, productId: string) => void;
+  clearCart: (userKey: string) => void;
+
+  totalItems: (userKey: string) => number;
+  totalPrice: (userKey: string) => number;
+};

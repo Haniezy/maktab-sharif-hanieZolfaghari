@@ -6,6 +6,8 @@ import Link from "next/link";
 import Image from "next/image";
 import toast from "react-hot-toast";
 
+import { useAuthStore } from "@/store/auth";
+import { getCartUserKey } from "@/lib/cart";
 import { productAPI } from "@/service/admin";
 import type { Product } from "@/types/admin";
 import { useCartStore } from "@/store/cart";
@@ -24,6 +26,12 @@ export default function ProductDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState(1);
+
+  const user = useAuthStore((state) => state.user);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  const safeUser = hasHydrated ? user : null;
+  const cartUserKey = getCartUserKey(safeUser);
 
   const addToCart = useCartStore((state) => state.addToCart);
 
@@ -49,8 +57,16 @@ export default function ProductDetailsPage() {
 
   const handleAddToCart = () => {
     if (!product) return;
+    if (!hasHydrated) return;
 
-    addToCart(product, count);
+    addToCart(cartUserKey, {
+      productId: product._id ?? product.id ?? "",
+      name: product.name ?? "بدون نام",
+      price: Number(product.price ?? 0),
+      image: getProductImage(product) ?? undefined,
+      quantity: count,
+    });
+
     toast.success("محصول به سبد خرید اضافه شد");
   };
 
@@ -97,13 +113,13 @@ export default function ProductDetailsPage() {
       <div className="app-card p-6 md:p-8">
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="flex items-center justify-center">
-            <div className="relative w-full max-w-[420px] aspect-square rounded-[28px] border border-border bg-[linear-gradient(180deg,#ffffff_0%,#f7faf7_100%)] p-4">
+            <div className="relative aspect-square w-full max-w-[420px] rounded-[28px] border border-border bg-[linear-gradient(180deg,#ffffff_0%,#f7faf7_100%)] p-4">
               {productImage ? (
                 <Image
                   src={productImage}
                   alt={product.name ?? "product"}
                   fill
-                  className="object-contain p-6 rounded-[24px] transition duration-300 hover:scale-[1.02]"
+                  className="rounded-[24px] object-contain p-6 transition duration-300 hover:scale-[1.02]"
                   sizes="(max-width: 768px) 100vw, 400px"
                   priority
                 />
@@ -164,7 +180,8 @@ export default function ProductDetailsPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="app-button-primary h-12 px-6"
+                disabled={!hasHydrated}
+                className="app-button-primary h-12 px-6 disabled:opacity-60"
               >
                 افزودن به سبد خرید
               </button>
