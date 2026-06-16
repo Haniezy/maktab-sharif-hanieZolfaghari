@@ -39,13 +39,13 @@ import {
   productAPI,
   categoryAPI,
   subcategoryAPI,
-  API_BASE_URL,
-} from "@/service/api";
+} from "@/service/admin";
 
 import {
   getRequiredErrors,
   validateProductForm,
 } from "@/lib/validation/product.validation";
+import { API_BASE_URL } from "@/lib/api";
 
 const INITIAL_FORM_STATE: ProductFormState = {
   name: "",

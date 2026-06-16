@@ -25,8 +25,7 @@ import {
   productAPI,
   categoryAPI,
   subcategoryAPI,
-  API_BASE_URL,
-} from "@/service/api";
+} from "@/service/admin";
 
 import type {
   FetchArgs,
@@ -37,6 +36,7 @@ import type {
 
 import ProductModal from "./product-modal";
 import DeleteProductModal from "./delete-product-modal";
+import { API_BASE_URL } from "@/lib/api";
 
 const DEFAULT_LIMIT = 10;
 

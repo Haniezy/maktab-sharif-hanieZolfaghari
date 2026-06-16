@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/UI/select";
-import { subcategoryAPI } from "@/service/api";
+import { subcategoryAPI } from "@/service/admin";
 
 type CategoryOption = {
   id: string;

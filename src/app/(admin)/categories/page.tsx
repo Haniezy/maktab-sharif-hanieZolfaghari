@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/UI/Button";
 import { Input } from "@/components/UI/Input";
 
-import { categoryAPI, subcategoryAPI } from "@/service/api";
+import { categoryAPI, subcategoryAPI } from "@/service/admin";
 import { useCategory } from "@/context/CategoryContext";
 
 export default function CategoriesPage() {

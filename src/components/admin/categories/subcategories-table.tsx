@@ -14,7 +14,7 @@ import {
 } from "@/components/UI/table";
 import SubcategoryModal from "./subcategory-modal";
 import DeleteSubcategoryModal from "./delete-subcategory-modal";
-import { categoryAPI, subcategoryAPI } from "@/service/api";
+import { categoryAPI, subcategoryAPI } from "@/service/admin";
 import { SubcategoryRow } from "@/types/admin";
 
 export default function SubcategoriesTable() {

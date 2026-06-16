@@ -8,27 +8,27 @@ import React, {
   ReactNode,
 } from "react";
 
-import { categoryAPI, subcategoryAPI } from "@/service/api";
-import type { Category, SubCategory } from "@/types/admin";
+import { categoryAPI, subcategoryAPI } from "@/service/admin";
+import type { CategoryRow, SubcategoryRow } from "@/types/admin";
 
 type CategoryState = {
-  categories: Category[];
+  categories: CategoryRow[];
   loadingCategories: boolean;
   categoriesError?: string;
 
-  subcategoriesByCategoryId: Record<string, SubCategory[]>;
+  subcategoriesByCategoryId: Record<string, SubcategoryRow[]>;
   subLoadingByCategoryId: Record<string, boolean>;
   subErrorByCategoryId: Record<string, string | undefined>;
 };
 
 type Action =
   | { type: "LOAD_CATEGORIES_REQUEST" }
-  | { type: "LOAD_CATEGORIES_SUCCESS"; payload: Category[] }
+  | { type: "LOAD_CATEGORIES_SUCCESS"; payload: CategoryRow[] }
   | { type: "LOAD_CATEGORIES_ERROR"; payload: string }
   | { type: "LOAD_SUBCATEGORIES_REQUEST"; payload: { categoryId: string } }
   | {
       type: "LOAD_SUBCATEGORIES_SUCCESS";
-      payload: { categoryId: string; subcategories: SubCategory[] };
+      payload: { categoryId: string; subcategories: SubcategoryRow[] };
     }
   | {
       type: "LOAD_SUBCATEGORIES_ERROR";
@@ -149,13 +149,12 @@ export const CategoryProvider = ({ children }: { children: ReactNode }) => {
         res?.items ??
         [];
 
-      const formatted: Category[] = (Array.isArray(list) ? list : []).map(
-        (c: any) => ({
-          id: c._id ?? c.id,
-          name: c.name,
-          subcategories: [],
-        })
-      );
+        const formatted: CategoryRow[] = (Array.isArray(list) ? list : []).map(
+          (c: any) => ({
+            id: c._id ?? c.id,
+            name: c.name,
+          })
+        );
 
       dispatch({
         type: "LOAD_CATEGORIES_SUCCESS",
@@ -196,13 +195,16 @@ export const CategoryProvider = ({ children }: { children: ReactNode }) => {
       const list =
         dataRoot?.subcategories ?? dataRoot?.data?.subcategories ?? [];
 
-      const formatted: SubCategory[] = (Array.isArray(list) ? list : []).map(
-        (s: any) => ({
-          id: s._id ?? s.id,
-          name: s.name,
-          products: [],
-        })
-      );
+        const formatted: SubcategoryRow[] = (Array.isArray(list) ? list : []).map(
+          (s: any) => ({
+            id: s._id ?? s.id,
+            name: s.name,
+            categoryId:
+              typeof s.category === "string"
+                ? s.category
+                : s.category?._id ?? s.category?.id ?? categoryId,
+          })
+        );
 
       dispatch({
         type: "LOAD_SUBCATEGORIES_SUCCESS",
